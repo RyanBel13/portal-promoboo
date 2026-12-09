@@ -26,7 +26,7 @@ function Index() {
           <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-16 h-72 w-72 rounded-full border-[30px] border-white/[0.09]" />
           <div className="relative flex items-center gap-3">
             <img
-              src="/images/promoboo-positiva.png"
+              src="/images/Promoboo%20White.png"
               alt="Promoboo"
               className="h-11 w-auto max-w-[200px] object-contain object-left"
             />
