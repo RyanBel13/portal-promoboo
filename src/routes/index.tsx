@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
+import { useState, type FormEvent } from "react";
+
+import { getSupabaseClient } from "../lib/supabase";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,6 +19,61 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [hasError, setHasError] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsLoading(true);
+    setMessage("");
+    setHasError(false);
+
+    try {
+      const { error } = await getSupabaseClient().auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (error) throw error;
+      setMessage("Acesso realizado. Sua sessão foi iniciada.");
+    } catch (error) {
+      setHasError(true);
+      setMessage(error instanceof Error ? error.message : "Não foi possível entrar. Tente novamente.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function handlePasswordReset() {
+    setMessage("");
+    setHasError(false);
+
+    if (!email.trim()) {
+      setHasError(true);
+      setMessage("Informe seu e-mail para receber o link de recuperação.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const { error } = await getSupabaseClient().auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin,
+      });
+
+      if (error) throw error;
+      setMessage("Se esse e-mail estiver cadastrado, você receberá um link para redefinir sua senha.");
+    } catch (error) {
+      setHasError(true);
+      setMessage(error instanceof Error ? error.message : "Não foi possível solicitar a recuperação da senha.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-5 py-10 text-foreground sm:py-14">
       <div aria-hidden="true" className="pointer-events-none absolute -left-36 -top-36 h-96 w-96 rounded-full bg-[radial-gradient(circle,oklch(0.6_0.2_5_/_14%),transparent_68%)]" />
@@ -55,32 +113,32 @@ function Index() {
               <p className="mt-2 text-sm leading-6 text-muted-foreground">Use seus dados de acesso para continuar.</p>
             </div>
 
-            <form className="space-y-5" onSubmit={(event) => event.preventDefault()}>
+            <form className="space-y-5" onSubmit={handleSubmit}>
               <div className="space-y-2">
                 <label htmlFor="email" className="font-[var(--font-display)] text-sm font-bold text-foreground">E-mail</label>
                 <div className="relative">
                   <Mail aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <input id="email" name="email" type="email" autoComplete="email" placeholder="voce@empresa.com.br" className="h-11 w-full rounded-xl border border-input bg-secondary/40 pl-10 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[oklch(0.6_0.2_5)] focus:ring-2 focus:ring-[oklch(0.6_0.2_5_/_25%)]" />
+                  <input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@empresa.com.br" className="h-11 w-full rounded-xl border border-input bg-secondary/40 pl-10 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[oklch(0.6_0.2_5)] focus:ring-2 focus:ring-[oklch(0.6_0.2_5_/_25%)]" />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
                   <label htmlFor="password" className="font-[var(--font-display)] text-sm font-bold text-foreground">Senha</label>
-                  <button type="button" className="font-[var(--font-display)] text-xs font-bold text-primary transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[oklch(0.6_0.2_5)] focus-visible:ring-offset-2">Esqueceu a senha?</button>
+                  <button type="button" onClick={handlePasswordReset} disabled={isLoading} className="font-[var(--font-display)] text-xs font-bold text-primary transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[oklch(0.6_0.2_5)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">Esqueceu a senha?</button>
                 </div>
                 <div className="relative">
                   <LockKeyhole aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Digite sua senha" className="h-11 w-full rounded-xl border border-input bg-secondary/40 pl-10 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[oklch(0.6_0.2_5)] focus:ring-2 focus:ring-[oklch(0.6_0.2_5_/_25%)]" />
+                  <input id="password" name="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Digite sua senha" className="h-11 w-full rounded-xl border border-input bg-secondary/40 pl-10 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[oklch(0.6_0.2_5)] focus:ring-2 focus:ring-[oklch(0.6_0.2_5_/_25%)]" />
                 </div>
               </div>
 
-              <button type="submit" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(110deg,oklch(0.42_0.15_340),oklch(0.6_0.2_5)_58%,oklch(0.7_0.17_50))] px-4 font-[var(--font-display)] text-sm font-extrabold text-white shadow-[0_8px_20px_-8px_oklch(0.42_0.15_340_/_55%)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[oklch(0.6_0.2_5)] focus-visible:ring-offset-2">
-                Entrar <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              <button type="submit" disabled={isLoading} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(110deg,oklch(0.42_0.15_340),oklch(0.6_0.2_5)_58%,oklch(0.7_0.17_50))] px-4 font-[var(--font-display)] text-sm font-extrabold text-white shadow-[0_8px_20px_-8px_oklch(0.42_0.15_340_/_55%)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[oklch(0.6_0.2_5)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+                {isLoading ? "Aguarde..." : "Entrar"} <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </button>
             </form>
 
-            <p className="mt-7 text-center text-xs leading-5 text-muted-foreground">Esta é uma demonstração visual. O acesso ainda não está conectado à autenticação.</p>
+            {message && <p role={hasError ? "alert" : "status"} aria-live="polite" className={`mt-7 text-center text-xs leading-5 ${hasError ? "text-destructive" : "text-muted-foreground"}`}>{message}</p>}
           </div>
         </section>
       </div>
