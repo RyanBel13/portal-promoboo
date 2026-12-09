@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, LockKeyhole, Mail, Sparkles } from "lucide-react";
+import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,10 +25,11 @@ function Index() {
         <section className="relative flex flex-col justify-between overflow-hidden bg-[linear-gradient(110deg,oklch(0.42_0.15_340),oklch(0.6_0.2_5)_58%,oklch(0.7_0.17_50))] px-8 py-9 text-white sm:px-12 sm:py-12">
           <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-16 h-72 w-72 rounded-full border-[30px] border-white/[0.09]" />
           <div className="relative flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
-              <Sparkles className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <span className="font-[var(--font-display)] text-lg font-extrabold tracking-tight">Promoboo</span>
+            <img
+              src="/images/promoboo-positiva.png"
+              alt="Promoboo"
+              className="h-11 w-auto max-w-[200px] object-contain object-left"
+            />
           </div>
 
           <div className="relative my-12 md:my-0">
